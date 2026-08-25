@@ -12,3 +12,6 @@ let's pull some data here, no local, all pipelines just pulling from the world's
 # Acronyms:
 1. DOSM - Department of Statistics Malaysia
 2. BNM - Bank Negara Malaysia
+
+# demos
+1. [parquet-dashboard](./parquet-dashboard) - a frontend + pipeline demo of reading partitioned Parquet files directly in the browser (hyparquet), no backend/database. Uses Malaysia's cars_2000..2026 registration data.

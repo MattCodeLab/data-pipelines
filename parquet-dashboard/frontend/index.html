@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Parquet Dashboard Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Customer-dashboard-style Parquet demo</h1>
+    <p class="lede">
+      Inspired by <a href="https://www.hamiltonulmer.com/customer-dashboards-r2-hyparquet" target="_blank" rel="noopener">
+      "Customer dashboards on R2 with hyparquet"</a>. Cars data (2000&ndash;2026) is stored as one
+      <strong>Parquet file per year</strong> (<code>cars_2000.parquet</code> &hellip; <code>cars_2026.parquet</code>),
+      served from a plain local static file server (standing in for an object store like R2/S3). The browser reads
+      Parquet directly &mdash; no database, no backend API &mdash; using
+      <a href="https://github.com/hyparam/hyparquet" target="_blank" rel="noopener">hyparquet</a> and HTTP range requests.
+    </p>
+  </header>
+
+  <main>
+    <section class="panel" id="controls">
+      <h2>1. Pick a partition (year)</h2>
+      <p class="hint">
+        Each year is a separate file, so picking a year only ever fetches <em>that one file</em> &mdash;
+        this is <strong>file partitioning</strong>: the other 26 files are never touched.
+      </p>
+      <div class="row">
+        <label for="year">Year</label>
+        <select id="year"></select>
+        <button id="inspect-btn">Inspect file (metadata only)</button>
+      </div>
+      <div id="inspect-summary" class="summary"></div>
+    </section>
+
+    <section class="panel" id="columns-panel" hidden>
+      <h2>2. Pick columns to load</h2>
+      <p class="hint">
+        Parquet is columnar: only the columns you check are fetched from the file. Uncheck most of them
+        and compare the bytes transferred against the full file size below &mdash; that gap is
+        <strong>column pruning</strong> in action.
+      </p>
+      <div id="columns" class="columns"></div>
+      <div class="row">
+        <label for="groupby">Group by</label>
+        <select id="groupby"></select>
+        <button id="load-btn">Load selected columns</button>
+      </div>
+    </section>
+
+    <section class="panel" id="results-panel" hidden>
+      <h2>3. Results</h2>
+      <div id="load-summary" class="summary"></div>
+      <div class="grid">
+        <div>
+          <h3>Grouped counts</h3>
+          <div id="chart"></div>
+        </div>
+        <div>
+          <h3>First 15 rows</h3>
+          <div id="table-wrap"><table id="table"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="network-panel" hidden>
+      <h2>4. HTTP requests hyparquet actually made</h2>
+      <p class="hint">
+        Every row here is one HTTP request against <code>data/cars_&lt;year&gt;.parquet</code>: a HEAD to
+        learn the file size, small ranged GETs for the footer/metadata, and ranged GETs for just the
+        column chunks that were requested.
+      </p>
+      <table id="network-log">
+        <thead>
+          <tr><th>#</th><th>method</th><th>range</th><th>status</th><th>bytes</th><th>purpose</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      Data pipeline: <code>pipeline/generate_dataset.py</code> (synthetic, mirrors the real
+      <a href="https://storage.data.gov.my/transportation/cars_2026.parquet" target="_blank" rel="noopener">data.gov.my transportation dataset</a>,
+      which ships as <code>cars_2000.parquet</code> &hellip; <code>cars_2026.parquet</code>). See the repo README for details.
+    </p>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
